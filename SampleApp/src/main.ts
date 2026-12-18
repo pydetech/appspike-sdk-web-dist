@@ -45,6 +45,8 @@ const element = <T extends HTMLElement>(id: string): T => {
 };
 
 const sdkStatus = element<HTMLParagraphElement>('sdk-status');
+const sessionStatus = element<HTMLParagraphElement>('session-status');
+const infoStatus = element<HTMLParagraphElement>('info-status');
 const setupResult = element<HTMLOutputElement>('setup-result');
 const settingsResult = element<HTMLOutputElement>('settings-result');
 const signalResult = element<HTMLOutputElement>('signal-result');
@@ -53,6 +55,11 @@ const readResult = element<HTMLOutputElement>('read-result');
 const toolsResult = element<HTMLOutputElement>('tools-result');
 
 let remoteConfig: RemoteConfig | null = null;
+
+// Set once ensureInitialized() resolves: values are read only after the stored config has
+// loaded, so an offline start shows the stored config, not just this launch's defaults.
+let storedConfigLoaded = false;
+let sessionListenerRegistered = false;
 
 function requireRemoteConfig(): RemoteConfig {
   if (remoteConfig === null) {
@@ -67,9 +74,9 @@ function describeState(rc: RemoteConfig): string {
   return `lastFetchStatus=${rc.lastFetchStatus} · lastFetch=${fetchTime}`;
 }
 
-// The header line reflects live fetch state; every state-changing action re-renders it.
+// The Info line reflects the last fetch; every state-changing action re-renders it.
 function refreshSdkStatus(rc: RemoteConfig): void {
-  sdkStatus.textContent = `Ready (app "${getApp().name}") · ${describeState(rc)}`;
+  infoStatus.textContent = `Last fetch: ${describeState(rc)}`;
 }
 
 function describeError(error: unknown): string {
@@ -100,6 +107,10 @@ function renderAllValues(): void {
   valuesBody.replaceChildren();
   if (remoteConfig === null) {
     valuesEmpty.textContent = 'Initialize the SDK first.';
+    return;
+  }
+  if (!storedConfigLoaded) {
+    valuesEmpty.textContent = 'Loading the stored config…';
     return;
   }
   // getKeysByPrefix('') returns every key (activated remote + defaults), so one code
@@ -156,6 +167,21 @@ if (API_KEY_IS_PLACEHOLDER) {
   sdkStatus.textContent = placeholderKeyMessage;
 }
 
+// Runs once, when the SDK has a session: at once on an online start, or when a retry gets
+// one after an offline start. That is the moment to fetch the newest config.
+async function onSessionReady(): Promise<void> {
+  sessionStatus.textContent = 'Session ready';
+  const rc = requireRemoteConfig();
+  try {
+    const changed = await fetchAndActivate(rc);
+    fetchResult.textContent = `Session ready: activated (changed=${changed}) · ${describeState(rc)}`;
+  } catch (error) {
+    fetchResult.textContent = `Session ready: ${describeError(error)}`;
+  }
+  refreshSdkStatus(rc);
+  renderAllValues();
+}
+
 element<HTMLButtonElement>('initialize').addEventListener('click', () => {
   if (API_KEY_IS_PLACEHOLDER) {
     sdkStatus.textContent = placeholderKeyMessage;
@@ -163,8 +189,9 @@ element<HTMLButtonElement>('initialize').addEventListener('click', () => {
   }
   const appVersion = element<HTMLInputElement>('app-version').value.trim();
   const appBuild = element<HTMLInputElement>('app-build').value.trim();
+  let app: ReturnType<typeof initializeApp>;
   try {
-    const app = initializeApp({
+    app = initializeApp({
       apiKey: API_KEY,
       ...(appVersion === '' ? {} : { appVersion }),
       ...(appBuild === '' ? {} : { appBuild }),
@@ -176,9 +203,34 @@ element<HTMLButtonElement>('initialize').addEventListener('click', () => {
   }
   remoteConfig.defaultConfig = { ...sampleDefaults };
 
-  sdkStatus.textContent = 'Initializing session…';
+  // Registered right after initializeApp, so a session that a background retry gets later
+  // is never missed. Without a network the SDK keeps retrying on its own.
+  // Initialize again returns the same app, so the listener is registered once.
+  if (!sessionListenerRegistered) {
+    sessionListenerRegistered = true;
+    sessionStatus.textContent = app.isSessionReady ? 'Session ready' : 'No session yet';
+    app.addOnSessionReadyListener(() => {
+      void onSessionReady();
+    });
+  }
+
+  // The initialize status shows the first attempt's result. When it fails (offline, for
+  // example) the SDK keeps retrying, and the session-ready listener above takes over.
+  sdkStatus.textContent = 'Initializing…';
+  app
+    .ensureReady()
+    .then(() => {
+      sdkStatus.textContent = `Initialized (app "${getApp().name}")`;
+    })
+    .catch((error: unknown) => {
+      sdkStatus.textContent = `Initialize failed: ${describeError(error)}`;
+    });
+
+  // Values are read once the stored config has loaded, never waiting for the server: an
+  // offline start shows the config stored on the device, or the in-app defaults.
   ensureInitialized(remoteConfig)
     .then(() => {
+      storedConfigLoaded = true;
       const rc = requireRemoteConfig();
       refreshSdkStatus(rc);
       element<HTMLInputElement>('min-interval').value = String(
@@ -186,9 +238,10 @@ element<HTMLButtonElement>('initialize').addEventListener('click', () => {
       );
       element<HTMLInputElement>('fetch-timeout').value = String(rc.settings.fetchTimeoutMillis);
       showCurrentSettings(rc);
+      renderAllValues();
     })
     .catch((error: unknown) => {
-      sdkStatus.textContent = `Session failed: ${describeError(error)}`;
+      infoStatus.textContent = `Stored config failed to load: ${describeError(error)}`;
     });
 });
 
