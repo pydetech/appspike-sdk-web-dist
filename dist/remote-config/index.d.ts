@@ -1,4 +1,4 @@
-import { A as AppSpikeApp } from '../types-V6KV62Tp.js';
+import { A as AppSpikeApp } from '../types-DpgMcQtX.js';
 type ValueSource = 'static' | 'default' | 'remote';
 type FetchStatus = 'no-fetch-yet' | 'success' | 'failure' | 'throttle';
 type RemoteConfigLogLevel = 'debug' | 'error' | 'silent';

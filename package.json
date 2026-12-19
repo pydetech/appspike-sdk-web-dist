@@ -1,6 +1,6 @@
 {
   "name": "@appspike/web",
-  "version": "1.4.5",
+  "version": "1.5.0",
   "description": "AppSpike Remote Config SDK for web — a Firebase Remote Config–compatible API that evaluates config templates locally in the browser",
   "license": "SEE LICENSE IN LICENSE",
   "homepage": "https://appspike.dev",
