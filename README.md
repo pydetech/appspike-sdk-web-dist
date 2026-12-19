@@ -27,7 +27,7 @@ fetch limits, no usage fees, no per-platform surprises.
 ## Installation
 
 ```bash
-npm install github:pydetech/appspike-sdk-web-dist#1.4.5
+npm install github:pydetech/appspike-sdk-web-dist#1.5.0
 ```
 
 This installs the package as `@appspike/web`. Works with npm, pnpm, yarn, and any bundler
@@ -156,7 +156,7 @@ The two SDKs run side by side in the same app, so nothing forces a single cutove
 **2. Replace the dependency**
 
 ```sh
-npm install github:pydetech/appspike-sdk-web-dist#1.4.5
+npm install github:pydetech/appspike-sdk-web-dist#1.5.0
 ```
 
 Stop importing `firebase/remote-config`.
@@ -316,7 +316,7 @@ Rules:
    (not supported).
 6. Do not rename any AppSpike symbols — the API deliberately matches Firebase naming.
 7. If the code reads value.asLong(), replace with Math.trunc(getNumber(...)).
-8. Ensure `npm install github:pydetech/appspike-sdk-web-dist#1.4.5` is added.
+8. Ensure `npm install github:pydetech/appspike-sdk-web-dist#1.5.0` is added.
 9. Report every call site you changed and any Firebase feature you could not map.
 ```
 
