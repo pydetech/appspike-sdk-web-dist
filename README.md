@@ -36,8 +36,8 @@ declarations.
 
 ## Quick Start
 
-**1. Register your app.** Create your app at [console.appspike.dev](https://console.appspike.dev)
-and copy its `pk_live_…` API key.
+**1. Register your app.** Add a web app at [console.appspike.dev](https://console.appspike.dev)
+(**Add App**, then **Web**) and copy its `pk_live_…` API key.
 
 **2. Initialize** with your API key from the AppSpike console.
 
@@ -143,7 +143,7 @@ await activate(remoteConfig);
 
 The two SDKs run side by side in the same app, so nothing forces a single cutover day. Two dates bound the plan: existing Spark projects face throttling enforcement from December 1, 2026, and existing Blaze projects are billed from February 1, 2027.
 
-1. **Today.** Register your app at [console.appspike.dev](https://console.appspike.dev), import your Firebase Remote Config template, and publish. Nothing in your app changes yet.
+1. **Today.** Add a web app at [console.appspike.dev](https://console.appspike.dev) (**Add App**, then **Web**) and copy its API key, import your Firebase Remote Config template, and publish. Nothing in your app changes yet.
 2. **Next development cycle.** Make the code changes below in a branch. Debug builds can run both SDKs together and compare values.
 3. **Before the cutover release.** Finish any in-flight percentage rollouts and experiments on Firebase Remote Config. Rollout groups are re-randomized on AppSpike, so a mid-rollout user can change groups. If your template changed since step 1, import it again.
 4. **The cutover release.** Ship the swap as a normal app release. Keep your in-app defaults registered. They cover every device that has not fetched yet.
@@ -151,7 +151,7 @@ The two SDKs run side by side in the same app, so nothing forces a single cutove
 
 ### Step-by-step
 
-**1. Move your config template.** In the [AppSpike console](https://console.appspike.dev), register your app, import your Firebase Remote Config template (Firebase export upload is supported), review it, and publish. Your parameters and conditions exist on the AppSpike side before the app code changes.
+**1. Move your config template.** In the [AppSpike console](https://console.appspike.dev), add a web app (**Add App**, then **Web**) and copy its API key, import your Firebase Remote Config template (Firebase export upload is supported), review it, and publish. Your parameters and conditions exist on the AppSpike side before the app code changes.
 
 **2. Replace the dependency**
 
