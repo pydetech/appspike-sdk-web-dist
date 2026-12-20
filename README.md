@@ -335,9 +335,9 @@ Rules:
 The SDK sends AppSpike only what it needs to deliver your config:
 
 - a device ID that AppSpike generates for this install of your app, and the install's sign-in;
-- at initialize, your app, its version, the OS version, the device model, the locale and the SDK version.
+- at initialize, your app, its version, the locale and the SDK version (its OS and device fields carry only the fixed values `Web` and `Browser`).
 
-It reads no advertising ID, vendor ID or hardware ID. Custom signals stay on the device, and the country that country conditions use is worked out from the request's IP address for one answer and never stored.
+It reads no advertising ID, vendor ID or hardware ID. Custom signals stay on the device, and the country that country conditions use is worked out from the request's IP address for one answer and never stored by AppSpike.
 
 The SDK needs no consent from your app's users and does not track them: the device ID is used only to deliver your config, is never linked across apps or organizations and is never shared. If your app runs its own consent flow, keep it; the SDK adds none.
 
