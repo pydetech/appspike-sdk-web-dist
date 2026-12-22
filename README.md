@@ -339,9 +339,9 @@ The SDK sends AppSpike only what it needs to deliver your config:
 
 It reads no advertising ID, vendor ID or hardware ID. Custom signals stay on the device, and the country that country conditions use is worked out from the request's IP address for one answer and never stored by AppSpike.
 
-The SDK needs no consent from your app's users and does not track them: the device ID is used only to deliver your config, is never linked across apps or organizations and is never shared. If your app runs its own consent flow, keep it; the SDK adds none.
+The SDK does not track your app's users, and it does not ask them for consent. It stores the device ID on the device. You decide whether the law requires consent before the SDK starts, and get it first.
 
-For everything the AppSpike SDKs send, and what app stores ask about it, see [Privacy: what to declare](https://appspike.dev/docs/privacy).
+For the data the AppSpike SDKs process, see [Privacy: what the SDKs process](https://appspike.dev/docs/privacy).
 
 ## Requirements
 
