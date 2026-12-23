@@ -250,6 +250,11 @@ Keep whatever `try`/`catch` you had around the Firebase call. `fetchConfig` and 
 are also unchanged. AppSpike's `fetchConfig` adds an optional second argument, an interval
 override in seconds.
 
+Firebase's update listener fetches new values by itself. AppSpike's does not: it runs when
+your app activates values it has fetched. Make sure your app calls
+`fetchAndActivate(remoteConfig)` when it starts. Take `activate` calls out of the listener
+and keep the rest of its code.
+
 **9. Read values (unchanged)**
 
 ```ts
