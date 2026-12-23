@@ -175,6 +175,7 @@ import {
   getRemoteConfig,
   getString,
   getValue,
+  onConfigUpdate,
   setCustomSignals,
 } from 'firebase/remote-config';
 
@@ -189,6 +190,7 @@ import {
   getRemoteConfig,
   getString,
   getValue,
+  onConfigUpdate,
   setCustomSignals,
 } from '@appspike/web/remote-config';
 ```
@@ -288,6 +290,7 @@ await activate(remoteConfig);
 | `ensureInitialized(rc)` | `ensureInitialized(rc)` | Same |
 | `getValue` / `getAll` / `getString` / `getBoolean` / `getNumber` | identical | `getBoolean`/`getNumber` also fall through to defaults when the remote value doesn't convert |
 | `setCustomSignals(rc, signals)` | `setCustomSignals(rc, signals)` | Signals never leave the device |
+| `onConfigUpdate(rc, observer)` | `onConfigUpdate(rc, observer)` | Same. It runs when your app activates new values, which arrive at the next fetch |
 | `isSupported()` / `setLogLevel(rc, level)` | identical | |
 | `rc.settings` / `rc.defaultConfig` / `rc.fetchTimeMillis` / `rc.lastFetchStatus` | identical | |
 
@@ -308,8 +311,8 @@ Rules:
 2. Replace all imports from 'firebase/remote-config' with '@appspike/web/remote-config'.
    Function and type names are identical: getRemoteConfig, fetchConfig, activate,
    fetchAndActivate, ensureInitialized, getValue, getAll, getString, getBoolean,
-   getNumber, setCustomSignals, isSupported, setLogLevel, and the types RemoteConfig,
-   RemoteConfigSettings, Value, ValueSource, FetchStatus, CustomSignals.
+   getNumber, setCustomSignals, onConfigUpdate, isSupported, setLogLevel, and the types
+   RemoteConfig, RemoteConfigSettings, Value, ValueSource, FetchStatus, CustomSignals.
 3. Leave rc.settings, rc.defaultConfig, and all getter call sites unchanged.
 4. Remove firebase-only concepts if present: getApps/deleteApp multi-app handling
    (AppSpike has a single default app), and any Analytics/A-B testing wiring
