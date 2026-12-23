@@ -337,12 +337,12 @@ Rules:
 
 The SDK sends AppSpike only what it needs to deliver your config:
 
-- the AppSpike ID, which AppSpike generates for this install of your app, and the install's access tokens;
-- at initialize, your app, its version, the locale and the SDK version (its OS and device fields carry only the fixed values `Web` and `Browser`).
+- The AppSpike ID, which AppSpike generates for this install of your app, and the install's access tokens.
+- At initialize, your app, its version, the locale and the SDK version (its OS and device fields carry only the fixed values `Web` and `Browser`).
 
 It reads no advertising ID, vendor ID or hardware ID. Custom signals stay on the device, and the country that country conditions use is worked out from the request's IP address for one answer and never stored by AppSpike.
 
-The SDK does not track your app's users, and it does not ask them for consent. It stores the AppSpike ID on the device. You decide whether the law requires consent before the SDK starts; if it does, get it first.
+The SDK does not track your app's users, and it does not ask them for consent. It stores the AppSpike ID on the device. You decide whether the law requires consent before the SDK starts. If it does, get it first.
 
 For the data the AppSpike SDKs process, see [Privacy: what the SDKs process](https://appspike.dev/docs/privacy).
 
