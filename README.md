@@ -130,10 +130,10 @@ await activate(remoteConfig);
 | Condition targeting (country, language, version, date…) | ✅ | ✅ |
 | Typed-getter fall-through to in-app defaults | ❌ (Android only) | ✅ |
 | `getKeysByPrefix` | ❌ (Android/iOS only) | ✅ |
-| Config-update listeners | ❌ | ✅ |
-| Client-side fetch backoff | ❌ | ✅ |
+| Config-update listeners | ✅ | ✅ |
+| Client-side fetch backoff | ✅ | ✅ |
 | Price at scale | 100K fetches/day free, then $0.06 per 10K | Free, no fetch metering |
-| Config import | ❌ No import path from other providers | ✅ One-click import from Firebase |
+| Config import | ❌ No import path from other providers | ✅ Import from a Firebase file |
 | Version history & rollback | ✅ | ✅ |
 | Real-time config updates | ✅ Real-time Remote Config | New values arrive at the app's next fetch |
 | A/B testing | ✅ Firebase A/B Testing | ✅ Via percentage conditions |
