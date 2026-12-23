@@ -313,10 +313,15 @@ Rules:
    fetchAndActivate, ensureInitialized, getValue, getAll, getString, getBoolean,
    getNumber, setCustomSignals, onConfigUpdate, isSupported, setLogLevel, and the types
    RemoteConfig, RemoteConfigSettings, Value, ValueSource, FetchStatus, CustomSignals.
+   Rule 5 says what to change in an onConfigUpdate listener.
 3. Leave rc.settings, rc.defaultConfig, and all getter call sites unchanged.
 4. Remove firebase-only concepts if present: getApps/deleteApp multi-app handling
    (AppSpike has a single default app), and any Analytics/A-B testing wiring
    (not supported).
+5. Firebase's update listener fetches new values by itself. AppSpike's does not: it runs
+   when the app activates values it has fetched. Make sure the app calls
+   fetchAndActivate(rc) when it starts, and add the call where it is missing. Take
+   activate calls out of the listener and keep the rest of its code.
 6. Do not rename any AppSpike symbols — the API deliberately matches Firebase naming.
 7. If the code reads value.asLong(), replace with Math.trunc(getNumber(...)).
 8. Ensure `npm install github:pydetech/appspike-sdk-web-dist#1.5.0` is added.
