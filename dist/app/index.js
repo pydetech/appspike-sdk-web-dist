@@ -1,2 +1,2 @@
-/*! @appspike/web v1.5.0 — https://appspike.dev */
-import{d as a,e as b}from"../chunk-IPDW65SV.js";export{b as getApp,a as initializeApp};
+/*! @appspike/web v1.5.1 — https://appspike.dev */
+import{h as a,i as b}from"../chunk-FBKXHYLU.js";export{b as getApp,a as initializeApp};

@@ -27,7 +27,7 @@ fetch limits, no usage fees, no per-platform surprises.
 ## Installation
 
 ```bash
-npm install github:pydetech/appspike-sdk-web-dist#1.5.0
+npm install github:pydetech/appspike-sdk-web-dist#1.5.1
 ```
 
 This installs the package as `@appspike/web`. Works with npm, pnpm, yarn, and any bundler
@@ -130,10 +130,10 @@ await activate(remoteConfig);
 | Condition targeting (country, language, version, date…) | ✅ | ✅ |
 | Typed-getter fall-through to in-app defaults | ❌ (Android only) | ✅ |
 | `getKeysByPrefix` | ❌ (Android/iOS only) | ✅ |
-| Config-update listeners | ❌ | ✅ |
-| Client-side fetch backoff | ❌ | ✅ |
+| Config-update listeners | ✅ | ✅ |
+| Client-side fetch backoff | ✅ | ✅ |
 | Price at scale | 100K fetches/day free, then $0.06 per 10K | Free, no fetch metering |
-| Config import | ❌ No import path from other providers | ✅ One-click import from Firebase |
+| Config import | ❌ No import path from other providers | ✅ Import from a Firebase file |
 | Version history & rollback | ✅ | ✅ |
 | Real-time config updates | ✅ Real-time Remote Config | ✅ (push setup required) |
 | A/B testing | ✅ Firebase A/B Testing | ✅ Via percentage conditions |
@@ -156,7 +156,7 @@ The two SDKs run side by side in the same app, so nothing forces a single cutove
 **2. Replace the dependency**
 
 ```sh
-npm install github:pydetech/appspike-sdk-web-dist#1.5.0
+npm install github:pydetech/appspike-sdk-web-dist#1.5.1
 ```
 
 Stop importing `firebase/remote-config`.
@@ -175,6 +175,7 @@ import {
   getRemoteConfig,
   getString,
   getValue,
+  onConfigUpdate,
   setCustomSignals,
 } from 'firebase/remote-config';
 
@@ -189,6 +190,7 @@ import {
   getRemoteConfig,
   getString,
   getValue,
+  onConfigUpdate,
   setCustomSignals,
 } from '@appspike/web/remote-config';
 ```
@@ -248,6 +250,11 @@ Keep whatever `try`/`catch` you had around the Firebase call. `fetchConfig` and 
 are also unchanged. AppSpike's `fetchConfig` adds an optional second argument, an interval
 override in seconds.
 
+Firebase's update listener fetches new values by itself. AppSpike's does not: it runs when
+your app activates values it has fetched. Make sure your app calls
+`fetchAndActivate(remoteConfig)` when it starts. Take `activate` calls out of the listener
+and keep the rest of its code.
+
 **9. Read values (unchanged)**
 
 ```ts
@@ -288,6 +295,7 @@ await activate(remoteConfig);
 | `ensureInitialized(rc)` | `ensureInitialized(rc)` | Same |
 | `getValue` / `getAll` / `getString` / `getBoolean` / `getNumber` | identical | `getBoolean`/`getNumber` also fall through to defaults when the remote value doesn't convert |
 | `setCustomSignals(rc, signals)` | `setCustomSignals(rc, signals)` | Signals never leave the device |
+| `onConfigUpdate(rc, observer)` | `onConfigUpdate(rc, observer)` | Same. It runs when your app activates new values, which arrive at the next fetch |
 | `isSupported()` / `setLogLevel(rc, level)` | identical | |
 | `rc.settings` / `rc.defaultConfig` / `rc.fetchTimeMillis` / `rc.lastFetchStatus` | identical | |
 
@@ -308,15 +316,20 @@ Rules:
 2. Replace all imports from 'firebase/remote-config' with '@appspike/web/remote-config'.
    Function and type names are identical: getRemoteConfig, fetchConfig, activate,
    fetchAndActivate, ensureInitialized, getValue, getAll, getString, getBoolean,
-   getNumber, setCustomSignals, isSupported, setLogLevel, and the types RemoteConfig,
-   RemoteConfigSettings, Value, ValueSource, FetchStatus, CustomSignals.
+   getNumber, setCustomSignals, onConfigUpdate, isSupported, setLogLevel, and the types
+   RemoteConfig, RemoteConfigSettings, Value, ValueSource, FetchStatus, CustomSignals.
+   Rule 5 says what to change in an onConfigUpdate listener.
 3. Leave rc.settings, rc.defaultConfig, and all getter call sites unchanged.
 4. Remove firebase-only concepts if present: getApps/deleteApp multi-app handling
    (AppSpike has a single default app), and any Analytics/A-B testing wiring
    (not supported).
+5. Firebase's update listener fetches new values by itself. AppSpike's does not: it runs
+   when the app activates values it has fetched. Make sure the app calls
+   fetchAndActivate(rc) when it starts, and add the call where it is missing. Take
+   activate calls out of the listener and keep the rest of its code.
 6. Do not rename any AppSpike symbols — the API deliberately matches Firebase naming.
 7. If the code reads value.asLong(), replace with Math.trunc(getNumber(...)).
-8. Ensure `npm install github:pydetech/appspike-sdk-web-dist#1.5.0` is added.
+8. Ensure `npm install github:pydetech/appspike-sdk-web-dist#1.5.1` is added.
 9. Report every call site you changed and any Firebase feature you could not map.
 ```
 
@@ -329,6 +342,19 @@ Rules:
 | `@appspike/web/app` | `initializeApp`, `getApp` (the session and identity layer) |
 | `@appspike/web/remote-config` | The full Remote Config API |
 | `@appspike/web` | Root entry re-exporting both |
+
+## Privacy
+
+The SDK sends AppSpike only what it needs to deliver your config:
+
+- The AppSpike ID, which AppSpike generates for this install of your app, and the install's access tokens.
+- At initialize, your app, its version, the locale and the SDK version (its OS and device fields carry only the fixed values `Web` and `Browser`).
+
+It reads no advertising ID, vendor ID or hardware ID. Custom signals stay on the device, and the country that country conditions use is worked out from the request's IP address for one answer and never stored by AppSpike.
+
+The SDK does not track your app's users, and it does not ask them for consent. It stores the AppSpike ID on the device. You decide whether the law requires consent before the SDK starts. If it does, get it first.
+
+For the data the AppSpike SDKs process, see [Privacy: what the SDKs process](https://appspike.dev/docs/privacy).
 
 ## Requirements
 

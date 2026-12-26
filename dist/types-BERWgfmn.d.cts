@@ -10,7 +10,7 @@ interface SessionDeviceContext {
     appBuild: string | null;
     country: string | null;
     language: string | null;
-    deviceId: string | null;
+    appSpikeId: string | null;
 }
 interface RemoteConfigUrlResolution {
     remoteConfigUrl: string | null;
